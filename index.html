@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>猫の細道 - Neko no Hosomichi</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, 'Segoe UI', 'Hiragino Sans', sans-serif;
+  background: linear-gradient(150deg, #0d0d1a 0%, #1a1a3e 40%, #12234e 70%, #0a1628 100%);
+  color: #e0e0e0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+/* ===== タイトル画面 ===== */
+#title-screen { width: 100%; max-width: 420px; padding: 16px 20px 40px; }
+
+.title-hero {
+  text-align: center; padding: 28px 0 8px;
+}
+.title-cat-wrap {
+  display: inline-block;
+  animation: cat-float 3s ease-in-out infinite;
+}
+@keyframes cat-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.title-hero h1 {
+  font-size: 32px; font-weight: 800;
+  background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-top: 8px; letter-spacing: 2px;
+}
+.title-hero .subtitle {
+  font-size: 12px; color: #7a8ba6; margin-top: 4px; letter-spacing: 1px;
+}
+.total-alt {
+  text-align: center; font-size: 14px; color: #c0a0e0;
+  margin: 12px 0 20px; font-weight: 600;
+}
+.total-alt span { color: #ffd54f; }
+
+/* グループ */
+.group-section { margin-bottom: 12px; }
+.group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer; transition: all 0.2s;
+}
+.group-header:active { transform: scale(0.98); }
+.group-header.locked { opacity: 0.45; cursor: default; }
+.group-header.locked:active { transform: none; }
+.group-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; font-size: 18px;
+  margin-right: 12px; flex-shrink: 0;
+}
+.group-badge.beginner { background: linear-gradient(135deg, #4caf50, #2e7d32); }
+.group-badge.advanced { background: linear-gradient(135deg, #2196f3, #1565c0); }
+.group-badge.expert   { background: linear-gradient(135deg, #ff9800, #e65100); }
+.group-badge.master   { background: linear-gradient(135deg, #e040fb, #7b1fa2); }
+.group-info { flex: 1; }
+.group-title { font-size: 15px; font-weight: 700; }
+.group-subtitle { font-size: 11px; color: #7a8ba6; margin-top: 2px; }
+.group-progress {
+  font-size: 13px; color: #8ec5fc; font-weight: 600;
+  flex-shrink: 0; margin-left: 8px;
+}
+.group-chevron {
+  margin-left: 8px; font-size: 12px; color: #556;
+  transition: transform 0.25s; flex-shrink: 0;
+}
+.group-chevron.open { transform: rotate(90deg); }
+.group-lock-text { font-size: 11px; color: #667; margin-top: 2px; }
+
+/* ステージリスト */
+.stage-list {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.3s ease;
+  padding-left: 8px;
+}
+.stage-list.open { max-height: 500px; }
+.stage-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; margin: 4px 0; border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer; transition: all 0.15s;
+}
+.stage-item:active { transform: scale(0.97); background: rgba(255,255,255,0.08); }
+.stage-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 8px; font-size: 13px;
+  font-weight: 700; margin-right: 10px; flex-shrink: 0;
+  background: rgba(255,255,255,0.06); color: #aab;
+}
+.stage-num.cleared { background: rgba(76,175,80,0.2); color: #4caf50; }
+.stage-label { font-size: 14px; flex: 1; }
+.stage-check { color: #4caf50; font-size: 16px; margin-left: 4px; }
+.best-time { font-size: 12px; color: #667; margin-left: 8px; font-variant-numeric: tabular-nums; }
+
+/* ===== ゲーム画面 ===== */
+#game-screen { display: none; width: 100%; max-width: 420px; padding: 12px 16px; }
+.game-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.btn-icon {
+  background: rgba(255,255,255,0.08); border: none; color: #c0c8d8;
+  width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+  font-size: 18px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.btn-icon:active { transform: scale(0.92); background: rgba(255,255,255,0.14); }
+.stage-name {
+  font-size: 15px; font-weight: 700;
+  background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.timer {
+  font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: #8ec5fc;
+}
+
+/* プログレスバー */
+.progress-wrap {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+}
+.progress-label { font-size: 11px; color: #667; flex-shrink: 0; white-space: nowrap; }
+.progress-bar-container {
+  flex: 1; height: 5px; background: rgba(255,255,255,0.08);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-bar {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #4caf50, #81c784);
+  transition: width 0.3s ease;
+}
+
+/* グリッド */
+.grid-container {
+  display: flex; justify-content: center; margin-bottom: 14px;
+  position: relative;
+}
+.grid { display: grid; gap: 3px; position: relative; z-index: 2; }
+.path-canvas {
+  position: absolute; top: 0; left: 0; z-index: 1;
+  pointer-events: none;
+}
+.cell {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; cursor: pointer; position: relative;
+  transition: background-color 0.12s, transform 0.1s;
+}
+.cell:active:not(.wall) { transform: scale(0.93); }
+
+/* 空マス */
+.cell.empty {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+/* 壁マス */
+.cell.wall {
+  background: linear-gradient(145deg, #2a2a38, #1e1e2a);
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: default;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+}
+.cell.wall::after {
+  content: '';
+  position: absolute; inset: 3px; border-radius: 3px;
+  background: repeating-linear-gradient(
+    45deg, transparent, transparent 3px,
+    rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 5px
+  );
+}
+
+/* スタート・ゴール */
+.cell.start-marker {
+  background: rgba(76,175,80,0.15);
+  border: 1px solid rgba(76,175,80,0.25);
+}
+.cell.goal-marker {
+  background: rgba(255,152,0,0.12);
+  border: 1px solid rgba(255,152,0,0.25);
+}
+
+/* 訪問済み */
+.cell.visited {
+  background: rgba(100,149,237,0.25);
+  border: 1px solid rgba(100,149,237,0.2);
+}
+
+/* 現在位置 */
+.cell.current {
+  background: rgba(100,149,237,0.45);
+  border: 1px solid rgba(100,149,237,0.5);
+  z-index: 3;
+}
+
+/* ヒント */
+.cell.hint-highlight {
+  animation: hint-glow 0.6s ease-in-out 3;
+}
+@keyframes hint-glow {
+  0%,100% { box-shadow: none; }
+  50% { box-shadow: 0 0 14px rgba(255,235,59,0.6), inset 0 0 10px rgba(255,235,59,0.3); }
+}
+
+/* セルラベル */
+.cell-label {
+  position: absolute; font-size: 9px; font-weight: 800;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.cell-label.label-s { color: rgba(76,175,80,0.8); }
+.cell-label.label-g { color: rgba(255,152,0,0.8); }
+
+/* ゴール旗アイコン */
+.goal-flag {
+  position: absolute; font-size: 14px; opacity: 0.7;
+}
+
+/* 猫SVG */
+.cat-svg {
+  position: absolute; z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  transition: left 0.15s ease, top 0.15s ease;
+}
+
+/* ボタンバー */
+.button-bar {
+  display: flex; gap: 10px; justify-content: center; margin-bottom: 10px;
+}
+.btn-game {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.06);
+  color: #c0c8d8; padding: 10px 22px; border-radius: 10px;
+  cursor: pointer; font-size: 14px; font-weight: 600;
+  transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+}
+.btn-game:active { transform: scale(0.95); background: rgba(255,255,255,0.12); }
+.btn-game .btn-icon-sm { font-size: 16px; }
+
+/* ヒントカウンター */
+.hint-count { text-align: center; font-size: 11px; color: #556; }
+
+/* ===== クリアモーダル ===== */
+#clear-modal {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.75); z-index: 100;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+#clear-modal.show { display: flex; }
+.clear-content {
+  background: linear-gradient(160deg, #1a1a3e, #12234e);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; padding: 36px 28px; text-align: center;
+  max-width: 320px; width: 90%;
+  animation: modal-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative; overflow: hidden;
+}
+@keyframes modal-pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.clear-cat-wrap {
+  margin-bottom: 12px;
+  animation: clear-bounce 0.6s ease-in-out infinite alternate;
+}
+@keyframes clear-bounce {
+  0% { transform: translateY(0) rotate(-3deg); }
+  100% { transform: translateY(-6px) rotate(3deg); }
+}
+.clear-content h2 {
+  font-size: 26px; font-weight: 800; margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffd54f, #ffab40);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.clear-time { font-size: 20px; margin-bottom: 6px; font-weight: 600; }
+.clear-alt {
+  font-size: 17px; font-weight: 700;
+  color: #ffd54f; margin-bottom: 6px;
+}
+.clear-best { font-size: 12px; color: #7a8ba6; margin-bottom: 22px; }
+.clear-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.btn-clear {
+  border: none; color: #fff; padding: 12px 22px; border-radius: 12px;
+  cursor: pointer; font-size: 15px; font-weight: 700;
+  transition: all 0.15s;
+}
+.btn-clear:active { transform: scale(0.95); }
+.btn-clear.primary {
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  box-shadow: 0 4px 12px rgba(76,175,80,0.3);
+}
+.btn-clear.secondary {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #c0c8d8;
+}
+
+/* 紙吹雪 */
+.confetti-container {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none; z-index: 101; overflow: hidden;
+}
+.confetti {
+  position: absolute; width: 8px; height: 8px; border-radius: 2px;
+  animation: confetti-fall linear forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- タイトル画面 -->
+<div id="title-screen">
+  <div class="title-hero">
+    <div class="title-cat-wrap" id="title-cat"></div>
+    <h1>猫の細道</h1>
+    <div class="subtitle">NEKO NO HOSOMICHI</div>
+  </div>
+  <div class="total-alt">獲得ALT: <span id="total-alt">0</span></div>
+  <div id="group-list"></div>
+</div>
+
+<!-- ゲーム画面 -->
+<div id="game-screen">
+  <div class="game-header">
+    <button class="btn-icon" id="btn-back" aria-label="戻る">&#x2190;</button>
+    <span class="stage-name" id="stage-name"></span>
+    <span class="timer" id="timer">0:00</span>
+  </div>
+  <div class="progress-wrap">
+    <span class="progress-label" id="progress-label">0/0</span>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+  <div class="grid-container" id="grid-container">
+    <canvas class="path-canvas" id="path-canvas"></canvas>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="button-bar">
+    <button class="btn-game" id="btn-reset"><span class="btn-icon-sm">&#x21bb;</span> リセット</button>
+    <button class="btn-game" id="btn-hint"><span class="btn-icon-sm">&#x1f4a1;</span> ヒント</button>
+  </div>
+  <div class="hint-count" id="hint-count"></div>
+</div>
+
+<!-- クリアモーダル -->
+<div id="clear-modal">
+  <div class="clear-content">
+    <div class="clear-cat-wrap" id="clear-cat"></div>
+    <h2 id="clear-title">クリア！</h2>
+    <div class="clear-time" id="clear-time"></div>
+    <div class="clear-alt" id="clear-alt"></div>
+    <div class="clear-best" id="clear-best"></div>
+    <div class="clear-buttons">
+      <button class="btn-clear primary" id="btn-next-stage">次のステージ</button>
+      <button class="btn-clear secondary" id="btn-to-title">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 紙吹雪コンテナ -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<script src="shared/trail-sdk.js"></script>
+<script>
+// ===== 猫SVG生成 =====
+function createCatSVG(size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <!-- 尻尾 -->
+    <path d="M72 75 Q90 65 88 45 Q86 38 82 42 Q80 55 70 65" fill="#3a3a4a" stroke="#2a2a36" stroke-width="1"/>
+    <!-- 体 -->
+    <ellipse cx="50" cy="72" rx="22" ry="18" fill="#3a3a4a"/>
+    <!-- 頭 -->
+    <circle cx="50" cy="44" r="22" fill="#4a4a5a"/>
+    <!-- 左耳 -->
+    <polygon points="32,30 24,10 40,24" fill="#4a4a5a" stroke="#3a3a4a" stroke-width="1"/>
+    <polygon points="33,28 27,14 38,25" fill="#e8a0b0"/>
+    <!-- 右耳 -->
+    <polygon points="68,30 76,10 60,24" fill="#4a4a5a" stroke="#3a3a4a" stroke-width="1"/>
+    <polygon points="67,28 73,14 62,25" fill="#e8a0b0"/>
+    <!-- 目 -->
+    <ellipse cx="40" cy="42" rx="6" ry="6.5" fill="#1a1a2e"/>
+    <ellipse cx="60" cy="42" rx="6" ry="6.5" fill="#1a1a2e"/>
+    <ellipse cx="41" cy="40" rx="3.5" ry="3.5" fill="#7ec8e3"/>
+    <ellipse cx="61" cy="40" rx="3.5" ry="3.5" fill="#7ec8e3"/>
+    <circle cx="42.5" cy="39" r="1.5" fill="#fff"/>
+    <circle cx="62.5" cy="39" r="1.5" fill="#fff"/>
+    <!-- 鼻 -->
+    <polygon points="50,50 47,47 53,47" fill="#e8a0b0"/>
+    <!-- 口 -->
+    <path d="M47 51 Q50 55 53 51" fill="none" stroke="#3a3a4a" stroke-width="1" stroke-linecap="round"/>
+    <!-- ヒゲ -->
+    <line x1="18" y1="44" x2="36" y2="47" stroke="#888" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="18" y1="50" x2="36" y2="50" stroke="#888" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="20" y1="56" x2="37" y2="53" stroke="#888" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="82" y1="44" x2="64" y2="47" stroke="#888" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="82" y1="50" x2="64" y2="50" stroke="#888" stroke-width="0.8" stroke-linecap="round"/>
+    <line x1="80" y1="56" x2="63" y2="53" stroke="#888" stroke-width="0.8" stroke-linecap="round"/>
+    <!-- 足 -->
+    <ellipse cx="37" cy="88" rx="8" ry="5" fill="#3a3a4a"/>
+    <ellipse cx="63" cy="88" rx="8" ry="5" fill="#3a3a4a"/>
+  </svg>`;
+}
+
+// タイトル画面の猫
+document.getElementById('title-cat').innerHTML = createCatSVG(100);
+// クリア画面の猫
+document.getElementById('clear-cat').innerHTML = createCatSVG(72);
+
+// ===== 問題データ =====
+const PUZZLES = [{"id":"beginner_1","rows":4,"cols":4,"start":[2,2],"goal":[3,0],"walls":[[3,3],[3,2]],"solution":[[2,2],[2,3],[1,3],[0,3],[0,2],[1,2],[1,1],[0,1],[0,0],[1,0],[2,0],[2,1],[3,1],[3,0]]},{"id":"beginner_2","rows":4,"cols":4,"start":[1,2],"goal":[1,3],"walls":[[0,0],[0,3]],"solution":[[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[3,0],[3,1],[2,1],[2,2],[3,2],[3,3],[2,3],[1,3]]},{"id":"beginner_3","rows":4,"cols":4,"start":[2,2],"goal":[2,0],"walls":[[1,3],[0,3],[3,0]],"solution":[[2,2],[2,3],[3,3],[3,2],[3,1],[2,1],[1,1],[1,2],[0,2],[0,1],[0,0],[1,0],[2,0]]},{"id":"beginner_4","rows":4,"cols":4,"start":[1,3],"goal":[1,2],"walls":[[1,0],[0,0]],"solution":[[1,3],[0,3],[0,2],[0,1],[1,1],[2,1],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2]]},{"id":"beginner_5","rows":4,"cols":4,"start":[3,3],"goal":[0,2],"walls":[[3,0],[3,1],[0,3]],"solution":[[3,3],[3,2],[2,2],[2,3],[1,3],[1,2],[1,1],[2,1],[2,0],[1,0],[0,0],[0,1],[0,2]]},{"id":"advanced_1","rows":5,"cols":5,"start":[1,1],"goal":[1,0],"walls":[[4,0],[1,4],[1,3],[0,4],[0,3]],"solution":[[1,1],[2,1],[2,0],[3,0],[3,1],[4,1],[4,2],[3,2],[3,3],[4,3],[4,4],[3,4],[2,4],[2,3],[2,2],[1,2],[0,2],[0,1],[0,0],[1,0]]},{"id":"advanced_2","rows":5,"cols":5,"start":[2,4],"goal":[4,4],"walls":[[4,2],[0,4],[1,2],[4,3]],"solution":[[2,4],[1,4],[1,3],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[2,1],[2,0],[3,0],[4,0],[4,1],[3,1],[3,2],[2,2],[2,3],[3,3],[3,4],[4,4]]},{"id":"advanced_3","rows":5,"cols":5,"start":[2,3],"goal":[4,0],"walls":[[4,1],[0,3],[0,4],[3,3],[2,2]],"solution":[[2,3],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[2,1],[1,1],[1,2],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0]]},{"id":"advanced_4","rows":5,"cols":5,"start":[3,2],"goal":[0,3],"walls":[[0,0],[3,3],[2,2],[0,4],[0,1],[2,3]],"solution":[[3,2],[3,1],[2,1],[1,1],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[1,3],[1,2],[0,2],[0,3]]},{"id":"advanced_5","rows":5,"cols":5,"start":[1,4],"goal":[1,0],"walls":[[0,2],[4,2],[1,2],[2,2]],"solution":[[1,4],[0,4],[0,3],[1,3],[2,3],[2,4],[3,4],[4,4],[4,3],[3,3],[3,2],[3,1],[4,1],[4,0],[3,0],[2,0],[2,1],[1,1],[0,1],[0,0],[1,0]]},{"id":"expert_1","rows":6,"cols":6,"start":[2,2],"goal":[1,2],"walls":[[2,3],[0,2],[5,2],[2,4],[3,3],[1,4]],"solution":[[2,2],[3,2],[3,1],[2,1],[1,1],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[4,1],[4,2],[4,3],[5,3],[5,4],[5,5],[4,5],[4,4],[3,4],[3,5],[2,5],[1,5],[0,5],[0,4],[0,3],[1,3],[1,2]]},{"id":"expert_2","rows":6,"cols":6,"start":[4,3],"goal":[3,3],"walls":[[1,4],[1,3],[0,1],[2,4],[0,0],[1,0]],"solution":[[4,3],[5,3],[5,4],[5,5],[4,5],[4,4],[3,4],[3,5],[2,5],[1,5],[0,5],[0,4],[0,3],[0,2],[1,2],[1,1],[2,1],[2,0],[3,0],[3,1],[4,1],[4,0],[5,0],[5,1],[5,2],[4,2],[3,2],[2,2],[2,3],[3,3]]},{"id":"expert_3","rows":6,"cols":6,"start":[3,1],"goal":[4,1],"walls":[[3,4],[3,5],[0,4],[2,0],[0,5],[0,3]],"solution":[[3,1],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[4,5],[4,4],[4,3],[3,3],[2,3],[2,4],[2,5],[1,5],[1,4],[1,3],[1,2],[0,2],[0,1],[0,0],[1,0],[1,1],[2,1],[2,2],[3,2],[4,2],[4,1]]},{"id":"expert_4","rows":6,"cols":6,"start":[1,3],"goal":[0,2],"walls":[[4,5],[0,3],[0,0],[3,2],[5,5],[1,2],[2,2]],"solution":[[1,3],[2,3],[2,4],[1,4],[0,4],[0,5],[1,5],[2,5],[3,5],[3,4],[3,3],[4,3],[4,4],[5,4],[5,3],[5,2],[4,2],[4,1],[5,1],[5,0],[4,0],[3,0],[3,1],[2,1],[2,0],[1,0],[1,1],[0,1],[0,2]]},{"id":"expert_5","rows":6,"cols":6,"start":[5,4],"goal":[1,3],"walls":[[3,2],[3,5],[3,4],[0,0],[3,1],[3,3],[0,5],[1,0]],"solution":[[5,4],[5,5],[4,5],[4,4],[4,3],[5,3],[5,2],[4,2],[4,1],[5,1],[5,0],[4,0],[3,0],[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[0,4],[1,4],[1,5],[2,5],[2,4],[2,3],[2,2],[1,2],[1,3]]},{"id":"master_1","rows":7,"cols":7,"start":[6,6],"goal":[2,6],"walls":[[3,1],[4,1],[6,2],[0,3],[4,5],[0,6],[2,4],[2,5]],"solution":[[6,6],[5,6],[4,6],[3,6],[3,5],[3,4],[4,4],[5,4],[5,5],[6,5],[6,4],[6,3],[5,3],[4,3],[4,2],[5,2],[5,1],[6,1],[6,0],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,1],[2,1],[2,2],[3,2],[3,3],[2,3],[1,3],[1,4],[0,4],[0,5],[1,5],[1,6],[2,6]]},{"id":"master_2","rows":7,"cols":7,"start":[2,4],"goal":[3,0],"walls":[[5,2],[2,3],[2,2],[6,6],[0,0],[3,3],[6,5],[1,5],[0,3]],"solution":[[2,4],[2,5],[3,5],[3,4],[4,4],[4,5],[5,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[1,4],[1,3],[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,2],[4,2],[4,3],[5,3],[5,4],[6,4],[6,3],[6,2],[6,1],[6,0],[5,0],[5,1],[4,1],[4,0],[3,0]]},{"id":"master_3","rows":7,"cols":7,"start":[5,5],"goal":[2,0],"walls":[[0,4],[0,0],[6,0],[3,4],[3,0],[5,3],[1,2],[6,3]],"solution":[[5,5],[5,6],[6,6],[6,5],[6,4],[5,4],[4,4],[4,3],[3,3],[3,2],[4,2],[5,2],[6,2],[6,1],[5,1],[5,0],[4,0],[4,1],[3,1],[2,1],[2,2],[2,3],[2,4],[2,5],[3,5],[4,5],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[1,5],[1,4],[1,3],[0,3],[0,2],[0,1],[1,1],[1,0],[2,0]]},{"id":"master_4","rows":7,"cols":7,"start":[3,6],"goal":[5,6],"walls":[[6,0],[5,5],[4,5],[2,6],[1,6],[0,6],[5,0],[0,0],[0,5],[4,6]],"solution":[[3,6],[3,5],[2,5],[1,5],[1,4],[0,4],[0,3],[1,3],[2,3],[2,4],[3,4],[3,3],[4,3],[4,4],[5,4],[5,3],[5,2],[4,2],[3,2],[2,2],[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,0],[4,0],[4,1],[5,1],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[5,6]]},{"id":"master_5","rows":7,"cols":7,"start":[6,5],"goal":[2,3],"walls":[[2,4],[0,0],[6,0],[4,4],[4,6],[5,2],[1,4],[5,3],[4,5],[4,1]],"solution":[[6,5],[6,6],[5,6],[5,5],[5,4],[6,4],[6,3],[6,2],[6,1],[5,1],[5,0],[4,0],[3,0],[3,1],[2,1],[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,3],[3,3],[3,4],[3,5],[3,6],[2,6],[2,5],[1,5],[1,6],[0,6],[0,5],[0,4],[0,3],[1,3],[2,3]]}];
+
+// ===== グループ定義 =====
+const GROUPS = [
+  { key: 'beginner',  label: 'ビギナー',    badge: '🐱', grid: '4x4', reward: 3,  unlockReq: null },
+  { key: 'advanced',  label: 'アドバンス',  badge: '🐈', grid: '5x5', reward: 5,  unlockReq: 'beginner' },
+  { key: 'expert',    label: 'エキスパート', badge: '🐈‍⬛', grid: '6x6', reward: 15, unlockReq: 'advanced' },
+  { key: 'master',    label: 'マスター',    badge: '👑', grid: '7x7', reward: 30, unlockReq: 'expert' },
+];
+
+// ===== 進捗管理 =====
+const STORAGE_KEY = 'neko_hosomichi_progress';
+
+function loadProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (data && data.cleared) return data;
+  } catch(e) {}
+  return { cleared: [], bestTimes: {} };
+}
+
+function saveProgress(progress) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function isGroupCleared(groupKey) {
+  const progress = loadProgress();
+  const groupPuzzles = PUZZLES.filter(p => p.id.startsWith(groupKey + '_'));
+  return groupPuzzles.every(p => progress.cleared.includes(p.id));
+}
+
+function isGroupUnlocked(group) {
+  if (!group.unlockReq) return true;
+  return isGroupCleared(group.unlockReq);
+}
+
+function getTotalAlt() {
+  const progress = loadProgress();
+  let total = 0;
+  for (const id of progress.cleared) {
+    const puzzle = PUZZLES.find(p => p.id === id);
+    if (puzzle) {
+      const group = GROUPS.find(g => id.startsWith(g.key + '_'));
+      if (group) total += group.reward;
+    }
+  }
+  return total;
+}
+
+// ===== ゲーム状態 =====
+let currentPuzzle = null;
+let path = [];
+let timerInterval = null;
+let startTime = 0;
+let elapsedSeconds = 0;
+let hintCount = 0;
+let cellSize = 0;
+let gridGap = 3;
+
+// ===== タイトル画面描画 =====
+function renderTitle() {
+  document.getElementById('title-screen').style.display = 'block';
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('clear-modal').classList.remove('show');
+
+  document.getElementById('total-alt').textContent = getTotalAlt();
+
+  const progress = loadProgress();
+  const groupList = document.getElementById('group-list');
+  groupList.innerHTML = '';
+
+  for (const group of GROUPS) {
+    const puzzles = PUZZLES.filter(p => p.id.startsWith(group.key + '_'));
+    const clearedCount = puzzles.filter(p => progress.cleared.includes(p.id)).length;
+    const unlocked = isGroupUnlocked(group);
+
+    const section = document.createElement('div');
+    section.className = 'group-section';
+
+    const header = document.createElement('div');
+    header.className = 'group-header' + (unlocked ? '' : ' locked');
+
+    header.innerHTML = `
+      <div class="group-badge ${group.key}">${group.badge}</div>
+      <div class="group-info">
+        <div class="group-title">${unlocked ? '' : '&#x1f512; '}${group.label}</div>
+        <div class="group-subtitle">${unlocked ? group.grid + ' / ' + group.reward + ' ALT' : ''}${!unlocked ? GROUPS.find(g => g.key === group.unlockReq).label + 'をクリアで解放' : ''}</div>
+      </div>
+      <div class="group-progress">${clearedCount}/${puzzles.length}</div>
+      ${unlocked ? '<div class="group-chevron">&#x25B6;</div>' : ''}
+    `;
+
+    const stageList = document.createElement('div');
+    stageList.className = 'stage-list';
+
+    if (unlocked) {
+      header.addEventListener('click', () => {
+        stageList.classList.toggle('open');
+        const chevron = header.querySelector('.group-chevron');
+        if (chevron) chevron.classList.toggle('open');
+      });
+
+      for (const puzzle of puzzles) {
+        const cleared = progress.cleared.includes(puzzle.id);
+        const bestTime = progress.bestTimes[puzzle.id];
+        const num = puzzle.id.split('_')[1];
+
+        const item = document.createElement('div');
+        item.className = 'stage-item';
+        item.innerHTML = `
+          <div class="stage-num ${cleared ? 'cleared' : ''}">${num}</div>
+          <div class="stage-label">ステージ ${num}</div>
+          ${cleared ? '<span class="stage-check">&#x2714;</span>' : ''}
+          <span class="best-time">${bestTime != null ? formatTime(bestTime) : ''}</span>
+        `;
+        item.addEventListener('click', (e) => { e.stopPropagation(); startGame(puzzle); });
+        stageList.appendChild(item);
+      }
+    }
+
+    section.appendChild(header);
+    section.appendChild(stageList);
+    groupList.appendChild(section);
+  }
+}
+
+// ===== ゲーム開始 =====
+function startGame(puzzle) {
+  currentPuzzle = puzzle;
+  path = [puzzle.start.slice()];
+  hintCount = 0;
+  elapsedSeconds = 0;
+
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+
+  const group = GROUPS.find(g => puzzle.id.startsWith(g.key + '_'));
+  const num = puzzle.id.split('_')[1];
+  document.getElementById('stage-name').textContent = `${group.label} ${num}`;
+
+  renderGrid();
+  updateProgress();
+  updateHintCount();
+  startTimer();
+}
+
+// ===== タイマー =====
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  startTime = Date.now();
+  elapsedSeconds = 0;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerDisplay() {
+  const min = Math.floor(elapsedSeconds / 60);
+  const sec = elapsedSeconds % 60;
+  document.getElementById('timer').textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+}
+
+function formatTime(seconds) {
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+  return `${min}:${sec.toString().padStart(2, '0')}`;
+}
+
+// ===== グリッド描画 =====
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  const { rows, cols, start, goal, walls } = currentPuzzle;
+
+  const maxWidth = Math.min(window.innerWidth - 32, 388);
+  cellSize = Math.floor((maxWidth - (cols - 1) * gridGap) / cols);
+
+  grid.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+  grid.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+  grid.innerHTML = '';
+
+  const wallSet = new Set(walls.map(([r,c]) => `${r},${c}`));
+  const visitedSet = new Set(path.map(([r,c]) => `${r},${c}`));
+  const currentPos = path[path.length - 1];
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.width = cellSize + 'px';
+      cell.style.height = cellSize + 'px';
+      const key = `${r},${c}`;
+      const isStart = r === start[0] && c === start[1];
+      const isGoal = r === goal[0] && c === goal[1];
+      const isCurrent = r === currentPos[0] && c === currentPos[1];
+
+      if (wallSet.has(key)) {
+        cell.classList.add('wall');
+      } else if (isCurrent) {
+        cell.classList.add('current');
+      } else if (visitedSet.has(key)) {
+        cell.classList.add('visited');
+      } else {
+        cell.classList.add('empty');
+        if (isStart) cell.classList.add('start-marker');
+        if (isGoal) cell.classList.add('goal-marker');
+      }
+
+      // ラベル表示
+      if (isStart && !isCurrent) {
+        const label = document.createElement('span');
+        label.className = 'cell-label label-s';
+        label.textContent = 'S';
+        cell.appendChild(label);
+      }
+      if (isGoal && !isCurrent) {
+        const flag = document.createElement('span');
+        flag.className = 'goal-flag';
+        flag.textContent = '🏁';
+        flag.style.fontSize = Math.max(10, cellSize * 0.3) + 'px';
+        cell.appendChild(flag);
+      }
+
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      cell.addEventListener('click', () => onCellClick(r, c));
+      grid.appendChild(cell);
+    }
+  }
+
+  drawPathCanvas();
+  positionCat();
+}
+
+// ===== パスライン描画 (Canvas) =====
+function drawPathCanvas() {
+  const canvas = document.getElementById('path-canvas');
+  const grid = document.getElementById('grid');
+  const { rows, cols } = currentPuzzle;
+
+  const gridW = cols * cellSize + (cols - 1) * gridGap;
+  const gridH = rows * cellSize + (rows - 1) * gridGap;
+
+  canvas.width = gridW;
+  canvas.height = gridH;
+  canvas.style.width = gridW + 'px';
+  canvas.style.height = gridH + 'px';
+
+  // canvasをgridと同じ位置に配置
+  const gridRect = grid.getBoundingClientRect();
+  const containerRect = document.getElementById('grid-container').getBoundingClientRect();
+  canvas.style.left = (gridRect.left - containerRect.left) + 'px';
+  canvas.style.top = (gridRect.top - containerRect.top) + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, gridW, gridH);
+
+  if (path.length < 2) return;
+
+  ctx.strokeStyle = 'rgba(100, 180, 255, 0.5)';
+  ctx.lineWidth = Math.max(3, cellSize * 0.15);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+
+  for (let i = 0; i < path.length; i++) {
+    const [r, c] = path[i];
+    const x = c * (cellSize + gridGap) + cellSize / 2;
+    const y = r * (cellSize + gridGap) + cellSize / 2;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // ドット
+  ctx.fillStyle = 'rgba(100, 180, 255, 0.7)';
+  for (let i = 0; i < path.length - 1; i++) {
+    const [r, c] = path[i];
+    const x = c * (cellSize + gridGap) + cellSize / 2;
+    const y = r * (cellSize + gridGap) + cellSize / 2;
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(2, cellSize * 0.06), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ===== 猫の位置更新 =====
+function positionCat() {
+  let catEl = document.querySelector('.cat-svg');
+  const grid = document.getElementById('grid');
+  const container = document.getElementById('grid-container');
+
+  const currentPos = path[path.length - 1];
+  const catSize = Math.max(24, cellSize * 0.8);
+
+  if (!catEl) {
+    catEl = document.createElement('div');
+    catEl.className = 'cat-svg';
+    container.appendChild(catEl);
+  }
+
+  catEl.innerHTML = createCatSVG(catSize);
+  catEl.style.width = catSize + 'px';
+  catEl.style.height = catSize + 'px';
+
+  const gridRect = grid.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+  const offsetX = gridRect.left - containerRect.left;
+  const offsetY = gridRect.top - containerRect.top;
+
+  const x = offsetX + currentPos[1] * (cellSize + gridGap) + (cellSize - catSize) / 2;
+  const y = offsetY + currentPos[0] * (cellSize + gridGap) + (cellSize - catSize) / 2;
+
+  catEl.style.left = x + 'px';
+  catEl.style.top = y + 'px';
+}
+
+// ===== セルクリック処理 =====
+function onCellClick(r, c) {
+  if (!currentPuzzle) return;
+  const { walls } = currentPuzzle;
+  const wallSet = new Set(walls.map(([wr,wc]) => `${wr},${wc}`));
+  const key = `${r},${c}`;
+
+  if (wallSet.has(key)) return;
+
+  const currentPos = path[path.length - 1];
+
+  // アンドゥ
+  if (path.length >= 2) {
+    const prevPos = path[path.length - 2];
+    if (r === prevPos[0] && c === prevPos[1]) {
+      path.pop();
+      renderGrid();
+      updateProgress();
+      return;
+    }
+  }
+
+  // 隣接チェック
+  const dr = Math.abs(r - currentPos[0]);
+  const dc = Math.abs(c - currentPos[1]);
+  if (dr + dc !== 1) return;
+
+  // 既訪問チェック
+  const visitedSet = new Set(path.map(([pr,pc]) => `${pr},${pc}`));
+  if (visitedSet.has(key)) return;
+
+  path.push([r, c]);
+  renderGrid();
+  updateProgress();
+  checkWin();
+}
+
+// ===== 勝利判定 =====
+function checkWin() {
+  const { rows, cols, goal, walls } = currentPuzzle;
+  const totalFree = rows * cols - walls.length;
+  const currentPos = path[path.length - 1];
+
+  if (path.length === totalFree &&
+      currentPos[0] === goal[0] && currentPos[1] === goal[1]) {
+    stopTimer();
+    setTimeout(() => onClear(), 300);
+  }
+}
+
+// ===== クリア処理 =====
+function onClear() {
+  const progress = loadProgress();
+  const group = GROUPS.find(g => currentPuzzle.id.startsWith(g.key + '_'));
+  const isFirstClear = !progress.cleared.includes(currentPuzzle.id);
+
+  if (isFirstClear) {
+    progress.cleared.push(currentPuzzle.id);
+  }
+
+  const prevBest = progress.bestTimes[currentPuzzle.id];
+  if (prevBest == null || elapsedSeconds < prevBest) {
+    progress.bestTimes[currentPuzzle.id] = elapsedSeconds;
+  }
+  saveProgress(progress);
+
+  // TrailSDK: クリアするたびに毎回 gameOver を呼ぶ
+  // score に ALT 報酬を入れる（ALT付与とランキング送信を兼ねる）
+  TrailSDK.gameOver({ score: group.reward, correct: 1, total: 1 });
+
+  // 紙吹雪
+  launchConfetti();
+
+  document.getElementById('clear-title').textContent = 'クリア！';
+  document.getElementById('clear-time').textContent = formatTime(elapsedSeconds);
+  document.getElementById('clear-alt').textContent = isFirstClear
+    ? `+${group.reward} ALT`
+    : 'クリア済み';
+  document.getElementById('clear-best').textContent = prevBest != null && prevBest <= elapsedSeconds
+    ? `ベスト ${formatTime(prevBest)}`
+    : (prevBest != null ? `ベスト更新！ ${formatTime(elapsedSeconds)}` : `ベスト ${formatTime(elapsedSeconds)}`);
+
+  const nextPuzzle = getNextPuzzle();
+  const btnNext = document.getElementById('btn-next-stage');
+  if (nextPuzzle) {
+    btnNext.style.display = '';
+    btnNext.textContent = '次のステージ';
+  } else {
+    const groupIdx = GROUPS.findIndex(g => g.key === group.key);
+    if (groupIdx < GROUPS.length - 1 && isGroupCleared(group.key)) {
+      btnNext.style.display = '';
+      btnNext.textContent = `${GROUPS[groupIdx + 1].label}へ`;
+    } else {
+      btnNext.style.display = 'none';
+    }
+  }
+
+  document.getElementById('clear-modal').classList.add('show');
+}
+
+// ===== 紙吹雪 =====
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  container.innerHTML = '';
+  const colors = ['#ffd54f','#ff7043','#66bb6a','#42a5f5','#ab47bc','#ec407a','#26c6da'];
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.width = (5 + Math.random() * 6) + 'px';
+    c.style.height = (5 + Math.random() * 6) + 'px';
+    container.appendChild(c);
+  }
+  setTimeout(() => container.innerHTML = '', 4000);
+}
+
+// ===== 次のパズルを取得 =====
+function getNextPuzzle() {
+  const progress = loadProgress();
+  const group = GROUPS.find(g => currentPuzzle.id.startsWith(g.key + '_'));
+  const groupPuzzles = PUZZLES.filter(p => p.id.startsWith(group.key + '_'));
+  const uncleared = groupPuzzles.filter(p => !progress.cleared.includes(p.id));
+  if (uncleared.length > 0) {
+    return uncleared[Math.floor(Math.random() * uncleared.length)];
+  }
+  const groupIdx = GROUPS.findIndex(g => g.key === group.key);
+  if (groupIdx < GROUPS.length - 1) {
+    const nextGroup = GROUPS[groupIdx + 1];
+    if (isGroupUnlocked(nextGroup)) {
+      const nextPuzzles = PUZZLES.filter(p => p.id.startsWith(nextGroup.key + '_'));
+      const nextUncleared = nextPuzzles.filter(p => !progress.cleared.includes(p.id));
+      if (nextUncleared.length > 0) {
+        return nextUncleared[Math.floor(Math.random() * nextUncleared.length)];
+      }
+    }
+  }
+  return null;
+}
+
+// ===== プログレスバー更新 =====
+function updateProgress() {
+  const { rows, cols, walls } = currentPuzzle;
+  const totalFree = rows * cols - walls.length;
+  const pct = (path.length / totalFree) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${path.length}/${totalFree}`;
+}
+
+// ===== ヒント =====
+function showHint() {
+  if (!currentPuzzle) return;
+  const { solution } = currentPuzzle;
+
+  let matchLen = 0;
+  for (let i = 0; i < path.length && i < solution.length; i++) {
+    if (path[i][0] === solution[i][0] && path[i][1] === solution[i][1]) {
+      matchLen = i + 1;
+    } else break;
+  }
+
+  if (matchLen === path.length && matchLen < solution.length) {
+    const nextStep = solution[matchLen];
+    const grid = document.getElementById('grid');
+    const cells = grid.children;
+    const idx = nextStep[0] * currentPuzzle.cols + nextStep[1];
+    if (cells[idx]) cells[idx].classList.add('hint-highlight');
+  }
+
+  hintCount++;
+  updateHintCount();
+}
+
+function updateHintCount() {
+  document.getElementById('hint-count').textContent = hintCount > 0
+    ? `ヒント使用: ${hintCount}回` : '';
+}
+
+// ===== リセット =====
+function resetGame() {
+  if (!currentPuzzle) return;
+  path = [currentPuzzle.start.slice()];
+  hintCount = 0;
+  renderGrid();
+  updateProgress();
+  updateHintCount();
+  startTimer();
+}
+
+// ===== イベントハンドラ =====
+document.getElementById('btn-back').addEventListener('click', () => {
+  stopTimer();
+  renderTitle();
+});
+
+document.getElementById('btn-reset').addEventListener('click', resetGame);
+document.getElementById('btn-hint').addEventListener('click', showHint);
+
+document.getElementById('btn-to-title').addEventListener('click', () => {
+  document.getElementById('clear-modal').classList.remove('show');
+  renderTitle();
+});
+
+document.getElementById('btn-next-stage').addEventListener('click', () => {
+  document.getElementById('clear-modal').classList.remove('show');
+  const next = getNextPuzzle();
+  if (next) {
+    startGame(next);
+  } else {
+    const group = GROUPS.find(g => currentPuzzle.id.startsWith(g.key + '_'));
+    const groupIdx = GROUPS.findIndex(g => g.key === group.key);
+    if (groupIdx < GROUPS.length - 1) {
+      const nextGroup = GROUPS[groupIdx + 1];
+      const nextPuzzles = PUZZLES.filter(p => p.id.startsWith(nextGroup.key + '_'));
+      if (nextPuzzles.length > 0) startGame(nextPuzzles[0]);
+    }
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (currentPuzzle) renderGrid();
+});
+
+// ===== 初期化 =====
+TrailSDK.ready({ gameId: 'neko-no-hosomichi' });
+renderTitle();
+</script>
+</body>
+</html>
