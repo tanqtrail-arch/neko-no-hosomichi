@@ -58,6 +58,41 @@ body {
   text-align: center; font-size: 18px; letter-spacing: 8px;
   margin: 8px 0 0; opacity: 0.35;
 }
+/* ===== トップナビバー ===== */
+.top-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 420px; padding: 10px 12px; gap: 8px;
+}
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 700;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  border: 2px solid transparent;
+  cursor: pointer; transition: all 0.15s;
+  text-decoration: none; white-space: nowrap;
+}
+.nav-btn:active { transform: scale(0.95); }
+.nav-btn-home {
+  background: #E8F4FD; color: #4a90d9;
+  border-color: #c5dff0;
+}
+.nav-btn-home:hover { background: #d5ecfa; }
+.nav-btn-games {
+  background: linear-gradient(135deg, #FF9F43, #FF7043);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 2px 8px rgba(255, 112, 67, 0.25);
+}
+.nav-btn-games:hover { box-shadow: 0 3px 12px rgba(255, 112, 67, 0.35); }
+.nav-btn-alt {
+  background: linear-gradient(135deg, #FFB347, #FF9F43);
+  color: #fff; border-color: transparent;
+  margin-left: auto;
+  box-shadow: 0 2px 8px rgba(255, 159, 67, 0.25);
+}
+.nav-btn-alt:hover { box-shadow: 0 3px 12px rgba(255, 159, 67, 0.35); }
+.nav-btn .nav-icon { font-size: 16px; }
+
 .total-alt {
   text-align: center; font-size: 15px; color: #FF9F43;
   margin: 14px 0 20px; font-weight: 700;
@@ -233,12 +268,49 @@ body {
 }
 
 /* ヒント */
-.cell.hint-highlight {
-  animation: hint-glow 0.6s ease-in-out 3;
-}
 @keyframes hint-glow {
   0%,100% { box-shadow: none; }
   50% { box-shadow: 0 0 14px rgba(255, 159, 67, 0.6), inset 0 0 10px rgba(255, 159, 67, 0.3); }
+}
+.cell.hint-next-step {
+  animation: hint-glow 0.8s ease-in-out infinite;
+  background: rgba(255, 159, 67, 0.25) !important;
+  border-color: rgba(255, 159, 67, 0.5) !important;
+}
+.cell.hint-step {
+  background: rgba(255, 159, 67, 0.12) !important;
+  border-color: rgba(255, 159, 67, 0.3) !important;
+  box-shadow: 0 0 6px rgba(255, 159, 67, 0.15);
+}
+
+/* ヒントトースト */
+.hint-toast {
+  text-align: center; font-size: 14px; color: #FF9F43; font-weight: 700;
+  padding: 10px 16px; background: rgba(255, 248, 231, 0.95);
+  border-radius: 14px; border: 2px solid rgba(255, 159, 67, 0.2);
+  margin-bottom: 10px; display: none;
+  box-shadow: 0 2px 8px rgba(255, 159, 67, 0.1); line-height: 1.5;
+}
+.hint-toast.show { display: block; animation: hint-toast-in 0.3s ease; }
+@keyframes hint-toast-in {
+  0% { transform: translateY(-6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* ヒントレベルドット */
+.hint-level {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; margin-bottom: 8px;
+}
+.hint-level-label { font-size: 11px; color: #b0a090; font-weight: 700; margin-right: 2px; }
+.hint-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255, 159, 67, 0.15); border: 1.5px solid rgba(255, 159, 67, 0.2);
+  transition: all 0.25s;
+}
+.hint-dot.active {
+  background: #FF9F43; border-color: #e88830;
+  box-shadow: 0 0 6px rgba(255, 159, 67, 0.4);
 }
 
 /* セルラベル */
@@ -351,6 +423,72 @@ body {
   color: #5cb83a;
 }
 
+/* ===== タイムアタック ===== */
+.timeattack-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 16px; margin-bottom: 20px;
+  border: 2.5px solid rgba(255, 112, 67, 0.3);
+  border-radius: 18px; cursor: pointer;
+  background: linear-gradient(135deg, rgba(255, 159, 67, 0.08), rgba(255, 112, 67, 0.12));
+  font-size: 17px; font-weight: 800; color: #e87830;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  transition: all 0.15s;
+  box-shadow: 0 3px 12px rgba(255, 112, 67, 0.12);
+  letter-spacing: 1px;
+}
+.timeattack-btn:hover { animation: btn-wobble 0.5s ease; }
+.timeattack-btn:active { transform: scale(0.96); background: rgba(255, 112, 67, 0.18); }
+.timeattack-btn .ta-icon { font-size: 22px; }
+.ta-best-record {
+  text-align: center; font-size: 12px; color: #b0a090;
+  font-weight: 500; margin: -14px 0 16px;
+}
+
+.ta-stage-indicator {
+  display: none; align-items: center; justify-content: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.ta-stage-indicator.show { display: flex; }
+.ta-pip {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255, 159, 67, 0.2);
+  transition: all 0.3s;
+}
+.ta-pip.done { background: #7ED957; }
+.ta-pip.active { background: #FF9F43; transform: scale(1.3); }
+.ta-pip-label { font-size: 11px; color: #b0a090; font-weight: 700; margin: 0 2px; }
+
+.ta-next-overlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.35); z-index: 99;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.ta-next-overlay.show { display: flex; }
+.ta-next-content {
+  text-align: center; animation: modal-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ta-next-text {
+  font-size: 36px; font-weight: 900; color: #fff;
+  text-shadow: 0 3px 12px rgba(255, 159, 67, 0.5);
+}
+
+.ta-result-stats { margin: 12px 0 18px; }
+.ta-result-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid rgba(255, 159, 67, 0.1);
+  font-size: 15px;
+}
+.ta-result-row:last-child { border-bottom: none; }
+.ta-result-label { color: #a09080; font-weight: 500; }
+.ta-result-value { font-weight: 700; color: #4a3a2a; font-variant-numeric: tabular-nums; }
+.ta-total-time {
+  font-size: 32px; font-weight: 900; margin: 8px 0;
+  background: linear-gradient(135deg, #FF9F43, #FF7043);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 /* 紙吹雪 */
 .confetti-container {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -368,6 +506,19 @@ body {
 </head>
 <body>
 
+<!-- トップナビバー -->
+<nav class="top-nav" id="top-nav">
+  <button class="nav-btn nav-btn-home" id="nav-home" onclick="navigateHome()">
+    <span class="nav-icon">🏠</span> ホーム
+  </button>
+  <button class="nav-btn nav-btn-games" id="nav-games" onclick="navigateGames()">
+    <span class="nav-icon">🎮</span> 他のゲームで学ぶ
+  </button>
+  <button class="nav-btn nav-btn-alt" id="nav-alt">
+    <span class="nav-icon">🪙</span> <span id="nav-alt-value">-- ALT</span>
+  </button>
+</nav>
+
 <!-- タイトル画面 -->
 <div id="title-screen">
   <div class="title-hero">
@@ -377,6 +528,10 @@ body {
     <div class="title-paws">🐾 🐾 🐾</div>
   </div>
   <div class="total-alt">🐱 獲得ALT: <span id="total-alt">0</span></div>
+  <button class="timeattack-btn" id="btn-timeattack">
+    <span class="ta-icon">&#x23F1;</span> タイムアタック
+  </button>
+  <div class="ta-best-record" id="ta-best-record"></div>
   <div id="group-list"></div>
 </div>
 
@@ -393,9 +548,19 @@ body {
       <div class="progress-bar" id="progress-bar"></div>
     </div>
   </div>
+  <div class="ta-stage-indicator" id="ta-indicator">
+    <span class="ta-pip-label">ビギナー</span><div class="ta-pip" id="ta-pip-0"></div>
+    <span class="ta-pip-label">アドバンス</span><div class="ta-pip" id="ta-pip-1"></div>
+    <span class="ta-pip-label">エキスパート</span><div class="ta-pip" id="ta-pip-2"></div>
+  </div>
   <div class="grid-container" id="grid-container">
     <canvas class="path-canvas" id="path-canvas"></canvas>
     <div class="grid" id="grid"></div>
+  </div>
+  <div class="hint-toast" id="hint-toast"></div>
+  <div class="hint-level" id="hint-level-dots">
+    <span class="hint-level-label">ヒント</span>
+    <div class="hint-dot"></div><div class="hint-dot"></div><div class="hint-dot"></div><div class="hint-dot"></div><div class="hint-dot"></div>
   </div>
   <div class="button-bar">
     <button class="btn-game" id="btn-reset"><span class="btn-icon-sm">&#x21bb;</span> リセット</button>
@@ -415,6 +580,28 @@ body {
     <div class="clear-buttons">
       <button class="btn-clear primary" id="btn-next-stage">次のステージ</button>
       <button class="btn-clear secondary" id="btn-to-title">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<!-- タイムアタック 次ステージオーバーレイ -->
+<div class="ta-next-overlay" id="ta-next-overlay">
+  <div class="ta-next-content">
+    <div class="ta-next-text" id="ta-next-text"></div>
+  </div>
+</div>
+
+<!-- タイムアタック結果モーダル -->
+<div id="ta-result-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.4); z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(6px);">
+  <div class="clear-content">
+    <div class="clear-cat-wrap" id="ta-result-cat"></div>
+    <h2>タイムアタック完走！</h2>
+    <div class="ta-total-time" id="ta-result-total"></div>
+    <div class="ta-result-stats" id="ta-result-stats"></div>
+    <div class="clear-best" id="ta-result-best"></div>
+    <div class="clear-buttons">
+      <button class="btn-clear primary" id="btn-ta-retry">もう一回</button>
+      <button class="btn-clear secondary" id="btn-ta-title">タイトルへ</button>
     </div>
   </div>
 </div>
@@ -542,16 +729,37 @@ let timerInterval = null;
 let startTime = 0;
 let elapsedSeconds = 0;
 let hintCount = 0;
+let hintLevel = 0;
 let cellSize = 0;
 let gridGap = 3;
 
+// ===== タイムアタック状態 =====
+const TA_GROUPS = ['beginner', 'advanced', 'expert'];
+const TA_STORAGE_KEY = 'neko_hosomichi_ta';
+let taMode = false;
+let taPuzzles = [];      // 選ばれた3問
+let taIndex = 0;         // 現在何問目 (0-2)
+let taTotalStartTime = 0;
+let taStageTimes = [];   // 各ステージのクリアタイム
+
 // ===== タイトル画面描画 =====
 function renderTitle() {
+  taMode = false;
   document.getElementById('title-screen').style.display = 'block';
   document.getElementById('game-screen').style.display = 'none';
   document.getElementById('clear-modal').classList.remove('show');
+  document.getElementById('ta-indicator').classList.remove('show');
 
   document.getElementById('total-alt').textContent = getTotalAlt();
+
+  // タイムアタック ベスト記録表示
+  const taData = loadTAProgress();
+  const taRecordEl = document.getElementById('ta-best-record');
+  if (taData.bestTotal != null) {
+    taRecordEl.textContent = `ベスト: ${formatTime(taData.bestTotal)}`;
+  } else {
+    taRecordEl.textContent = '';
+  }
 
   const progress = loadProgress();
   const groupList = document.getElementById('group-list');
@@ -617,6 +825,7 @@ function startGame(puzzle) {
   currentPuzzle = puzzle;
   path = [puzzle.start.slice()];
   hintCount = 0;
+  hintLevel = 0;
   elapsedSeconds = 0;
 
   document.getElementById('title-screen').style.display = 'none';
@@ -629,6 +838,7 @@ function startGame(puzzle) {
   renderGrid();
   updateProgress();
   updateHintCount();
+  hideHintToast();
   startTimer();
 }
 
@@ -723,6 +933,7 @@ function renderGrid() {
 
   drawPathCanvas();
   positionCat();
+  updateHintDisplay();
 }
 
 // ===== パスライン描画 (Canvas) =====
@@ -860,6 +1071,9 @@ function checkWin() {
 
 // ===== クリア処理 =====
 function onClear() {
+  // タイムアタックモードの場合は専用処理へ
+  if (taMode) { onTAClear(); return; }
+
   const progress = loadProgress();
   const group = GROUPS.find(g => currentPuzzle.id.startsWith(g.key + '_'));
   const isFirstClear = !progress.cleared.includes(currentPuzzle.id);
@@ -959,11 +1173,25 @@ function updateProgress() {
   document.getElementById('progress-label').textContent = `${path.length}/${totalFree}`;
 }
 
-// ===== ヒント =====
+// ===== 5段階ヒントシステム =====
+// Lv1: テキストアドバイス  Lv2: 方向ヒント  Lv3: 次の一手
+// Lv4: 3手先まで          Lv5: 答えの道
+
 function showHint() {
   if (!currentPuzzle) return;
+  if (hintLevel < 5) hintLevel++;
+  hintCount++;
+  updateHintDisplay();
+  updateHintCount();
+}
+
+function updateHintDisplay() {
+  updateHintLevelDots();
+  if (hintLevel === 0 || !currentPuzzle) return;
+
   const { solution } = currentPuzzle;
 
+  // 現在のパスが解答と一致しているかチェック
   let matchLen = 0;
   for (let i = 0; i < path.length && i < solution.length; i++) {
     if (path[i][0] === solution[i][0] && path[i][1] === solution[i][1]) {
@@ -971,21 +1199,95 @@ function showHint() {
     } else break;
   }
 
-  if (matchLen === path.length && matchLen < solution.length) {
-    const nextStep = solution[matchLen];
-    const grid = document.getElementById('grid');
-    const cells = grid.children;
-    const idx = nextStep[0] * currentPuzzle.cols + nextStep[1];
-    if (cells[idx]) cells[idx].classList.add('hint-highlight');
+  const onPath = matchLen === path.length;
+  const nextIdx = matchLen;
+  const hasNext = nextIdx < solution.length;
+
+  // パスが解答と違う場合
+  if (!onPath) {
+    if (hintLevel >= 5) {
+      setHintToast('ヒントの道と違う方向だよ。リセットすると答えの道が見えるよ！');
+    } else if (hintLevel >= 2) {
+      setHintToast('ヒントの道と違う方向だよ。戻ってみよう！');
+    } else {
+      setHintToast('行き止まりにならないように、先を考えて進もう！');
+    }
+    return;
   }
 
-  hintCount++;
-  updateHintCount();
+  if (!hasNext) { hideHintToast(); return; }
+
+  const currentPos = path[path.length - 1];
+  const nextStep = solution[nextIdx];
+
+  switch (hintLevel) {
+    case 1:
+      setHintToast('行き止まりにならないように、先を考えながら進もう！');
+      break;
+    case 2: {
+      const dir = getDirectionText(currentPos, nextStep);
+      setHintToast('次は ' + dir + ' に進んでみよう！');
+      break;
+    }
+    case 3:
+      setHintToast('次のマスが光っているよ！');
+      highlightHintCells(solution, nextIdx, 1);
+      break;
+    case 4:
+      setHintToast('3手先まで光っているよ！');
+      highlightHintCells(solution, nextIdx, 3);
+      break;
+    case 5:
+      setHintToast('答えの道を表示中！');
+      highlightHintCells(solution, nextIdx, solution.length - nextIdx);
+      break;
+  }
+}
+
+function getDirectionText(from, to) {
+  const dr = to[0] - from[0];
+  const dc = to[1] - from[1];
+  if (dr === -1) return '\u2B06\uFE0F 上';
+  if (dr === 1)  return '\u2B07\uFE0F 下';
+  if (dc === -1) return '\u2B05\uFE0F 左';
+  if (dc === 1)  return '\u27A1\uFE0F 右';
+  return '';
+}
+
+function highlightHintCells(solution, fromIdx, count) {
+  const grid = document.getElementById('grid');
+  const cells = grid.children;
+  const end = Math.min(fromIdx + count, solution.length);
+
+  for (let i = fromIdx; i < end; i++) {
+    const [r, c] = solution[i];
+    const idx = r * currentPuzzle.cols + c;
+    if (cells[idx]) {
+      cells[idx].classList.add(i === fromIdx ? 'hint-next-step' : 'hint-step');
+    }
+  }
+}
+
+function setHintToast(msg) {
+  const toast = document.getElementById('hint-toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+}
+
+function hideHintToast() {
+  const toast = document.getElementById('hint-toast');
+  toast.textContent = '';
+  toast.classList.remove('show');
+}
+
+function updateHintLevelDots() {
+  const dots = document.querySelectorAll('#hint-level-dots .hint-dot');
+  dots.forEach((dot, i) => dot.classList.toggle('active', i < hintLevel));
 }
 
 function updateHintCount() {
   document.getElementById('hint-count').textContent = hintCount > 0
-    ? `ヒント使用: ${hintCount}回` : '';
+    ? `\u30D2\u30F3\u30C8\u4F7F\u7528: ${hintCount}\u56DE` : '';
 }
 
 // ===== リセット =====
@@ -993,10 +1295,133 @@ function resetGame() {
   if (!currentPuzzle) return;
   path = [currentPuzzle.start.slice()];
   hintCount = 0;
+  hintLevel = 0;
+  hideHintToast();
   renderGrid();
   updateProgress();
   updateHintCount();
   startTimer();
+}
+
+// ===== タイムアタック =====
+function loadTAProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(TA_STORAGE_KEY));
+    if (data) return data;
+  } catch(e) {}
+  return { bestTotal: null, bestStageTimes: null };
+}
+
+function saveTAProgress(data) {
+  localStorage.setItem(TA_STORAGE_KEY, JSON.stringify(data));
+}
+
+function startTimeAttack() {
+  taMode = true;
+  taIndex = 0;
+  taStageTimes = [];
+
+  // 各グループからランダムに1問ずつ選ぶ
+  taPuzzles = TA_GROUPS.map(groupKey => {
+    const candidates = PUZZLES.filter(p => p.id.startsWith(groupKey + '_'));
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  });
+
+  taTotalStartTime = Date.now();
+  startTAStage(0);
+}
+
+function startTAStage(index) {
+  taIndex = index;
+  const puzzle = taPuzzles[index];
+  currentPuzzle = puzzle;
+  path = [puzzle.start.slice()];
+  hintCount = 0;
+  hintLevel = 0;
+  elapsedSeconds = 0;
+
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+
+  const group = GROUPS.find(g => puzzle.id.startsWith(g.key + '_'));
+  document.getElementById('stage-name').textContent = `TA ${group.label}`;
+
+  // ステージインジケータ更新
+  const indicator = document.getElementById('ta-indicator');
+  indicator.classList.add('show');
+  for (let i = 0; i < 3; i++) {
+    const pip = document.getElementById('ta-pip-' + i);
+    pip.className = 'ta-pip';
+    if (i < index) pip.classList.add('done');
+    if (i === index) pip.classList.add('active');
+  }
+
+  renderGrid();
+  updateProgress();
+  updateHintCount();
+  startTimer();
+}
+
+function onTAClear() {
+  stopTimer();
+  taStageTimes.push(elapsedSeconds);
+
+  // ステージのpipをdoneに
+  const pip = document.getElementById('ta-pip-' + taIndex);
+  pip.className = 'ta-pip done';
+
+  if (taIndex < 2) {
+    // 次のステージへ
+    const nextGroup = GROUPS.find(g => g.key === TA_GROUPS[taIndex + 1]);
+    const overlay = document.getElementById('ta-next-overlay');
+    document.getElementById('ta-next-text').textContent = `${nextGroup.label}へ！`;
+    overlay.classList.add('show');
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      startTAStage(taIndex + 1);
+    }, 1000);
+  } else {
+    // 全ステージクリア
+    const totalSeconds = Math.floor((Date.now() - taTotalStartTime) / 1000);
+    showTAResult(totalSeconds);
+  }
+}
+
+function showTAResult(totalSeconds) {
+  launchConfetti();
+
+  // ベスト記録更新チェック
+  const taData = loadTAProgress();
+  const isNewBest = taData.bestTotal == null || totalSeconds < taData.bestTotal;
+  if (isNewBest) {
+    taData.bestTotal = totalSeconds;
+    taData.bestStageTimes = [...taStageTimes];
+    saveTAProgress(taData);
+  }
+
+  // 結果モーダル表示
+  document.getElementById('ta-result-cat').innerHTML = createCatSVG(72);
+  document.getElementById('ta-result-total').textContent = formatTime(totalSeconds);
+
+  const groupLabels = ['ビギナー', 'アドバンス', 'エキスパート'];
+  let statsHtml = '';
+  for (let i = 0; i < 3; i++) {
+    statsHtml += `<div class="ta-result-row">
+      <span class="ta-result-label">${groupLabels[i]}</span>
+      <span class="ta-result-value">${formatTime(taStageTimes[i])}</span>
+    </div>`;
+  }
+  document.getElementById('ta-result-stats').innerHTML = statsHtml;
+
+  document.getElementById('ta-result-best').textContent = isNewBest
+    ? 'ベスト更新！'
+    : `ベスト: ${formatTime(taData.bestTotal)}`;
+
+  const modal = document.getElementById('ta-result-modal');
+  modal.style.display = 'flex';
+
+  // TrailSDK: タイムアタック完走を報告
+  TrailSDK.gameOver({ score: totalSeconds, correct: 3, total: 3 });
 }
 
 // ===== イベントハンドラ =====
@@ -1033,9 +1458,59 @@ window.addEventListener('resize', () => {
   if (currentPuzzle) renderGrid();
 });
 
+// ===== ナビゲーション =====
+function navigateHome() {
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'navigate', to: 'home' }, '*');
+  } else {
+    window.location.href = '/';
+  }
+}
+
+function navigateGames() {
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'navigate', to: 'games' }, '*');
+  } else {
+    window.location.href = '/games';
+  }
+}
+
+function updateNavAlt() {
+  try {
+    if (TrailSDK.isLoggedIn && TrailSDK.isLoggedIn()) {
+      TrailSDK.getBalance().then(data => {
+        if (data && data.balance != null) {
+          document.getElementById('nav-alt-value').textContent = data.balance + ' ALT';
+        }
+      }).catch(() => {});
+    }
+  } catch(e) {}
+  // ローカルのALTも表示
+  const localAlt = getTotalAlt();
+  const navAltEl = document.getElementById('nav-alt-value');
+  if (navAltEl.textContent === '-- ALT') {
+    navAltEl.textContent = localAlt + ' ALT';
+  }
+}
+
+// タイムアタックボタン
+document.getElementById('btn-timeattack').addEventListener('click', startTimeAttack);
+
+document.getElementById('btn-ta-retry').addEventListener('click', () => {
+  document.getElementById('ta-result-modal').style.display = 'none';
+  startTimeAttack();
+});
+
+document.getElementById('btn-ta-title').addEventListener('click', () => {
+  document.getElementById('ta-result-modal').style.display = 'none';
+  renderTitle();
+});
+
 // ===== 初期化 =====
 TrailSDK.ready({ gameId: 'neko-no-hosomichi' });
+document.getElementById('ta-result-cat').innerHTML = createCatSVG(72);
 renderTitle();
+updateNavAlt();
 </script>
 </body>
 </html>
